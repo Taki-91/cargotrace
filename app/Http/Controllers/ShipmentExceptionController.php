@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Shipment;
 use App\Models\ShipmentException;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Notifications\ShipmentExceptionNotification;
+use App\Notifications\ShipmentExceptionStatusNotification;
 
 class ShipmentExceptionController extends Controller
 {
@@ -20,14 +22,12 @@ class ShipmentExceptionController extends Controller
 
         $query = ShipmentException::with('shipment');
 
-        // Customer hanya melihat exception dari shipment miliknya.
         if (Auth::user()->role === 'customer') {
             $query->whereHas('shipment', function ($shipmentQuery) {
                 $shipmentQuery->where('user_id', Auth::id());
             });
         }
 
-        // Pencarian jenis exception atau nomor tracking.
         if (!empty($validated['search'])) {
             $search = $validated['search'];
 
@@ -43,12 +43,10 @@ class ShipmentExceptionController extends Controller
             });
         }
 
-        // Filter severity.
         if (!empty($validated['severity'])) {
             $query->where('severity', $validated['severity']);
         }
 
-        // Filter status.
         if (!empty($validated['status'])) {
             $query->where('status', $validated['status']);
         }
@@ -78,6 +76,17 @@ class ShipmentExceptionController extends Controller
             'reported_at' => now(),
         ]);
 
+        $staff = User::whereIn('role', [
+            'administrator',
+            'operator'
+        ])->get();
+
+        foreach ($staff as $user) {
+            $user->notify(
+                new ShipmentExceptionNotification($exception)
+            );
+        }
+
         $owner = $shipment->user;
 
         if ($owner) {
@@ -97,12 +106,51 @@ class ShipmentExceptionController extends Controller
             'status' => 'required|in:OPEN,INVESTIGATING,RESOLVED',
         ]);
 
+        $oldStatus = $exception->status;
+        $newStatus = $validated['status'];
+
+        if ($oldStatus === $newStatus) {
+            return back()->with(
+                'success',
+                'Exception status remains unchanged.'
+            );
+        }
+
         $exception->update([
-            'status' => $validated['status'],
-            'resolved_at' => $validated['status'] === 'RESOLVED'
+            'status' => $newStatus,
+            'resolved_at' => $newStatus === 'RESOLVED'
                 ? now()
                 : null,
         ]);
+
+        $exception->load('shipment');
+
+        $staff = User::whereIn('role', [
+            'administrator',
+            'operator'
+        ])->get();
+
+        foreach ($staff as $user) {
+            $user->notify(
+                new ShipmentExceptionStatusNotification(
+                    $exception,
+                    $oldStatus,
+                    $newStatus
+                )
+            );
+        }
+
+        $owner = $exception->shipment->user;
+
+        if ($owner) {
+            $owner->notify(
+                new ShipmentExceptionStatusNotification(
+                    $exception,
+                    $oldStatus,
+                    $newStatus
+                )
+            );
+        }
 
         return back()->with(
             'success',
