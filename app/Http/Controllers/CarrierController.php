@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Carrier;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 
 class CarrierController extends Controller
@@ -53,7 +54,16 @@ class CarrierController extends Controller
             'is_active' => 'required|boolean',
         ]);
 
-        Carrier::create($validated);
+        $carrier = Carrier::create($validated);
+
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'created',
+            'entity_type' => 'Carrier',
+            'entity_id' => $carrier->id,
+            'description' => "Created carrier: {$carrier->name} ({$carrier->code})",
+            'ip_address' => $request->ip(),
+        ]);
 
         return redirect()
             ->route('carriers.index')
@@ -79,12 +89,21 @@ class CarrierController extends Controller
 
         $carrier->update($validated);
 
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'updated',
+            'entity_type' => 'Carrier',
+            'entity_id' => $carrier->id,
+            'description' => "Updated carrier: {$carrier->name} ({$carrier->code})",
+            'ip_address' => $request->ip(),
+        ]);
+
         return redirect()
             ->route('carriers.index')
             ->with('success', 'Carrier updated successfully.');
     }
 
-    public function destroy(Carrier $carrier)
+    public function destroy(Request $request, Carrier $carrier)
     {
         if ($carrier->shipments()->exists()) {
             return back()->with(
@@ -93,7 +112,20 @@ class CarrierController extends Controller
             );
         }
 
+        $carrierName = $carrier->name;
+        $carrierId = $carrier->id;
+        $carrierCode = $carrier->code;
+
         $carrier->delete();
+
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'deleted',
+            'entity_type' => 'Carrier',
+            'entity_id' => $carrierId,
+            'description' => "Deleted carrier: {$carrierName} ({$carrierCode})",
+            'ip_address' => $request->ip(),
+        ]);
 
         return redirect()
             ->route('carriers.index')

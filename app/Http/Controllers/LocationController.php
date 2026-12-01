@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Location;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 
 class LocationController extends Controller
@@ -32,7 +33,16 @@ class LocationController extends Controller
             'longitude' => 'nullable|numeric|between:-180,180',
         ]);
 
-        Location::create($validated);
+        $location = Location::create($validated);
+
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'created',
+            'entity_type' => 'Location',
+            'entity_id' => $location->id,
+            'description' => "Created location: {$location->name}, {$location->country}",
+            'ip_address' => $request->ip(),
+        ]);
 
         return redirect()
             ->route('locations.index')
@@ -59,12 +69,21 @@ class LocationController extends Controller
 
         $location->update($validated);
 
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'updated',
+            'entity_type' => 'Location',
+            'entity_id' => $location->id,
+            'description' => "Updated location: {$location->name}, {$location->country}",
+            'ip_address' => $request->ip(),
+        ]);
+
         return redirect()
             ->route('locations.index')
             ->with('success', 'Location updated successfully.');
     }
 
-    public function destroy(Location $location)
+    public function destroy(Request $request, Location $location)
     {
         if (
             $location->originShipments()->exists() ||
@@ -77,7 +96,20 @@ class LocationController extends Controller
             );
         }
 
+        $locationName = $location->name;
+        $locationId = $location->id;
+        $country = $location->country;
+
         $location->delete();
+
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'deleted',
+            'entity_type' => 'Location',
+            'entity_id' => $locationId,
+            'description' => "Deleted location: {$locationName}, {$country}",
+            'ip_address' => $request->ip(),
+        ]);
 
         return redirect()
             ->route('locations.index')
