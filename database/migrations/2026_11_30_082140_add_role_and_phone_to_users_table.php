@@ -8,21 +8,26 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->enum('role', [
-                'administrator',
-                'operator',
-                'customer'
-            ])->default('customer')->after('password');
+        if (!Schema::hasColumn('users', 'role')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->enum('role', [
+                    'administrator',
+                    'operator',
+                    'customer'
+                ])->default('customer')->after('password');
+            });
+        }
 
-            $table->string('phone', 30)->nullable()->after('role');
-        });
+        if (!Schema::hasColumn('users', 'phone')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->string('phone', 30)->nullable()->after('role');
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['role', 'phone']);
-        });
+        // Tidak menghapus kolom agar data dan struktur
+        // users yang sudah ada tetap aman.
     }
 };
