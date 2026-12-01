@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -53,12 +54,21 @@ class UserManagementController extends Controller
             'role' => 'required|in:administrator,operator,customer',
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
+        ]);
+
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'created',
+            'entity_type' => 'User',
+            'entity_id' => $user->id,
+            'description' => "Created user: {$user->name} ({$user->email}), Role: {$user->role}",
+            'ip_address' => $request->ip(),
         ]);
 
         return redirect()
@@ -97,12 +107,21 @@ class UserManagementController extends Controller
 
         $user->save();
 
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'updated',
+            'entity_type' => 'User',
+            'entity_id' => $user->id,
+            'description' => "Updated user: {$user->name} ({$user->email}), Role: {$user->role}",
+            'ip_address' => $request->ip(),
+        ]);
+
         return redirect()
             ->route('users.index')
             ->with('success', 'User updated successfully.');
     }
 
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user)
     {
         if ($user->id === auth()->id()) {
             return back()->with(
@@ -118,7 +137,21 @@ class UserManagementController extends Controller
             );
         }
 
+        $userName = $user->name;
+        $userEmail = $user->email;
+        $userRole = $user->role;
+        $userId = $user->id;
+
         $user->delete();
+
+        AuditLog::create([
+            'user_id' => auth()->id(),
+            'action' => 'deleted',
+            'entity_type' => 'User',
+            'entity_id' => $userId,
+            'description' => "Deleted user: {$userName} ({$userEmail}), Role: {$userRole}",
+            'ip_address' => $request->ip(),
+        ]);
 
         return redirect()
             ->route('users.index')
