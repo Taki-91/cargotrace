@@ -1,66 +1,331 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CargoTrace
+### Global Shipment Visibility & Tracking Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+CargoTrace is a web-based shipment management and tracking system developed as an individual final project for the Web Programming 2 course.
 
-## About Laravel
+The application helps administrators, operators, and customers manage shipment information, monitor shipment progress, identify delivery delays, and handle shipment exceptions through a centralized platform.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Live Application:** https://cargotrace-production-96aba029.up.railway.app  
+**GitHub Repository:** https://github.com/Taki-91/cargotrace
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 1. Project Overview
 
-## Learning Laravel
+Shipment management requires accurate information about shipment status, delivery progress, and potential delays. Without a centralized system, monitoring shipment activities and handling delivery problems can become difficult.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+CargoTrace was developed to provide a centralized platform for managing shipment records, monitoring delivery status, viewing tracking information, and managing operational activities.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+The system uses role-based access control to separate administrative, operational, and customer activities.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 2. Main Features
 
-## Laravel Sponsors
+### Shipment Management
+- Create, view, update, and delete shipment records through the web application.
+- Store shipment information, including tracking number, carrier, origin, destination, recipient, shipment status, weight, shipping cost, and estimated delivery date.
+- Restrict customer access to their own shipment records.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Shipment Tracking
+- Public shipment tracking using a tracking number.
+- Shipment tracking timeline.
+- Shipment status monitoring.
+- Shipment detail and tracking information.
 
-### Premium Partners
+### Delay Monitoring
+- Dashboard indicators for delayed shipments.
+- Delayed shipment monitoring.
+- Automated delayed shipment checking through an Artisan command.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+### Shipment Exceptions
+- Manage shipment exceptions.
+- Monitor open exceptions.
+- Update exception status.
 
-## Contributing
+### Dashboard and Analytics
+- Shipment statistics.
+- Shipment status distribution.
+- Shipment trend visualization.
+- Delivery monitoring charts.
+- Delayed shipment and open exception indicators.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Supporting Management Features
+- Carrier management.
+- Location management.
+- User management.
+- In-app notifications.
+- Audit logs for recorded system activities.
+- Global shipment map using Leaflet.
 
-## Code of Conduct
+### REST API
+The application provides API endpoints for authentication, shipment data retrieval, and public shipment tracking.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+API authentication uses Laravel Sanctum.
 
-## Security Vulnerabilities
+## 3. User Roles
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Role | Permissions |
+|---|---|
+| Administrator | Manage users, carriers, locations, shipments, audit logs, and system monitoring. |
+| Operator | Manage operational shipment activities, tracking information, and shipment exceptions. |
+| Customer | View and track their own shipments and related information. |
+
+Access restrictions are handled on the server side.
+
+## 4. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| PHP 8.3 | Backend programming language |
+| Laravel 12 | Web application framework |
+| MySQL / MariaDB | Relational database |
+| Laravel Sanctum | API authentication |
+| Blade | Server-side templating |
+| Tailwind CSS | User interface styling |
+| JavaScript | Client-side interactions |
+| Chart.js | Dashboard charts |
+| Leaflet | Interactive shipment map |
+| OpenStreetMap | Map tile provider |
+| Git and GitHub | Version control and source code hosting |
+| Railway | Application and database deployment |
+| Postman | API testing |
+
+## 5. Application Screens and Modules
+
+The application includes the following modules:
+
+- Dashboard
+- Shipment Management
+- Public Tracking
+- Shipment Tracking Timeline
+- Shipment Exceptions
+- Delayed Shipments
+- Global Map
+- Carrier Management
+- Location Management
+- User Management
+- Notifications
+- Audit Logs
+
+## 6. REST API
+
+**Base URL**
+
+```text
+https://cargotrace-production-96aba029.up.railway.app/api
+```
+
+### Available Endpoints
+
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| POST | `/login` | Authenticate a user | No |
+| POST | `/logout` | Log out the authenticated user | Yes |
+| GET | `/user` | Get authenticated user information | Yes |
+| GET | `/shipments` | Retrieve shipment records | Yes |
+| GET | `/shipments/{id}` | Retrieve shipment details | Yes |
+| GET | `/track/{trackingNumber}` | Track a shipment publicly | No |
+
+Protected endpoints require a valid Laravel Sanctum authentication token.
+
+### API Testing
+
+API endpoints can be tested using Postman.
+
+The following scenarios have been tested during development:
+
+- Successful login.
+- Retrieve authenticated user information.
+- Successful logout.
+- Retrieve shipment records.
+- Retrieve shipment details.
+- Public shipment tracking.
+- Public tracking with an invalid tracking number.
+
+Additional API endpoints and automated test documentation can be added as development progresses.
+
+## 7. Installation and Local Setup
+
+### Requirements
+
+- PHP 8.3 or later
+- Composer
+- Node.js and npm
+- MySQL or MariaDB
+- Git
+
+### Step 1. Clone the Repository
+
+```bash
+git clone https://github.com/Taki-91/cargotrace.git
+cd cargotrace
+```
+
+### Step 2. Install Dependencies
+
+```bash
+composer install
+npm install
+```
+
+### Step 3. Configure Environment
+
+Copy the example environment file:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell, use:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Generate the application key:
+
+```bash
+php artisan key:generate
+```
+
+### Step 4. Configure the Database
+
+Create a MySQL database, then configure the following values in the `.env` file:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=cargotrace_db
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Adjust the database username and password according to your local environment.
+
+### Step 5. Run Migrations
+
+```bash
+php artisan migrate
+```
+
+To create the administrator account using the project seeder:
+
+```bash
+php artisan db:seed --class=AdminSeeder
+```
+
+### Step 6. Build Frontend Assets
+
+```bash
+npm run build
+```
+
+### Step 7. Start the Application
+
+```bash
+php artisan serve
+```
+
+Open the application in your browser:
+
+```text
+http://127.0.0.1:8000
+```
+
+## 8. Deployment
+
+CargoTrace is deployed using Railway.
+
+Deployment configuration:
+
+- Source code: GitHub repository.
+- Application hosting: Railway.
+- Database hosting: Railway MySQL.
+- Application framework: Laravel 12.
+- Runtime: PHP 8.3.
+
+The application is connected to the GitHub repository for deployment updates.
+
+**Live URL:**  
+https://cargotrace-production-96aba029.up.railway.app
+
+## 9. Project Structure
+
+```text
+cargotrace/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   └── Middleware/
+│   ├── Models/
+│   └── Notifications/
+├── bootstrap/
+├── config/
+├── database/
+│   ├── migrations/
+│   ├── seeders/
+│   └── factories/
+├── public/
+├── resources/
+│   └── views/
+├── routes/
+│   ├── api.php
+│   └── web.php
+├── tests/
+├── .env.example
+├── artisan
+├── composer.json
+└── README.md
+```
+
+## 10. Security
+
+The application implements several security mechanisms:
+
+- Authentication for protected application features.
+- Role-based access control.
+- Password hashing.
+- Server-side request validation.
+- Shipment ownership restrictions for customers.
+- Laravel CSRF protection for web forms.
+- Environment-based configuration for sensitive credentials.
+
+Sensitive environment variables and database credentials must not be committed to the public repository.
+
+## 11. Testing
+
+The application can be tested locally using Laravel's testing command:
+
+```bash
+php artisan test
+```
+
+API endpoints can also be tested using Postman.
+
+Testing documentation and additional test evidence will be maintained as part of the final project documentation.
+
+## 12. Project Status and Future Improvements
+
+CargoTrace is an academic project developed iteratively.
+
+Further development and final verification may include:
+
+- Completing and documenting additional REST API endpoints.
+- Expanding automated feature and authorization tests.
+- Integrating an external geocoding or weather API.
+- Completing database documentation and the Entity Relationship Diagram (ERD).
+- Improving API documentation and Postman collection.
+- Conducting final deployment and security verification.
+
+## 13. Academic Information
+
+**Project Name:** CargoTrace  
+**Course:** Web Programming 2  
+**Project Type:** Individual Final Project  
+**Framework:** Laravel 12
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is developed for academic purposes.
