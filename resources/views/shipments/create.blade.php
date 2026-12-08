@@ -250,8 +250,6 @@
             </div>
 
             <div class="flex items-center gap-4">
-
-                <!-- NOTIFICATION BELL -->
                 <x-notification-bell />
 
                 <div class="hidden sm:flex items-center gap-2">
@@ -413,17 +411,46 @@
                                 </select>
                             </div>
 
+                            <!-- SHIPPING COST -->
                             <div>
-                                <label class="form-label">Shipping Cost (IDR) <span class="text-red-400">*</span></label>
-                                <input type="number" name="shipping_cost" min="0" step="0.01"
-                                       value="{{ old('shipping_cost', 0) }}" required
-                                       placeholder="Example: 150000"
+                                <label class="form-label">
+                                    Shipping Cost <span class="text-red-400">*</span>
+                                </label>
+
+                                <input type="number"
+                                       name="shipping_cost"
+                                       min="0"
+                                       step="0.01"
+                                       value="{{ old('shipping_cost', 0) }}"
+                                       required
+                                       placeholder="Enter shipping cost"
                                        class="form-input">
+                            </div>
+
+                            <!-- CURRENCY -->
+                            <div>
+                                <label class="form-label">
+                                    Currency <span class="text-red-400">*</span>
+                                </label>
+
+                                <select name="currency_code" required class="form-input">
+                                    @foreach($currencies as $currency)
+                                        <option value="{{ $currency }}"
+                                            @selected(old('currency_code', 'IDR') === $currency)>
+                                            {{ $currency }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                <p class="text-[11px] text-gray-500 mt-2">
+                                    Select the currency used for this shipping cost.
+                                </p>
                             </div>
 
                             <div>
                                 <label class="form-label">Estimated Delivery</label>
-                                <input type="datetime-local" name="estimated_delivery_at"
+                                <input type="datetime-local"
+                                       name="estimated_delivery_at"
                                        value="{{ old('estimated_delivery_at') }}"
                                        class="form-input">
                             </div>
@@ -452,15 +479,18 @@
 
                             <div>
                                 <label class="form-label">Recipient Name <span class="text-red-400">*</span></label>
-                                <input type="text" name="recipient_name"
-                                       value="{{ old('recipient_name') }}" required
+                                <input type="text"
+                                       name="recipient_name"
+                                       value="{{ old('recipient_name') }}"
+                                       required
                                        placeholder="Enter recipient name"
                                        class="form-input">
                             </div>
 
                             <div>
                                 <label class="form-label">Recipient Phone</label>
-                                <input type="text" name="recipient_phone"
+                                <input type="text"
+                                       name="recipient_phone"
                                        value="{{ old('recipient_phone') }}"
                                        placeholder="Enter phone number"
                                        class="form-input">
@@ -468,14 +498,16 @@
 
                             <div class="md:col-span-2">
                                 <label class="form-label">Recipient Address</label>
-                                <textarea name="recipient_address" rows="3"
+                                <textarea name="recipient_address"
+                                          rows="3"
                                           placeholder="Enter complete delivery address"
                                           class="form-input resize-y">{{ old('recipient_address') }}</textarea>
                             </div>
 
                             <div class="md:col-span-2">
                                 <label class="form-label">Additional Notes</label>
-                                <textarea name="notes" rows="3"
+                                <textarea name="notes"
+                                          rows="3"
                                           placeholder="Additional shipment instructions (optional)"
                                           class="form-input resize-y">{{ old('notes') }}</textarea>
                             </div>

@@ -17,6 +17,7 @@ class Shipment extends Model
         'recipient_address',
         'status',
         'shipping_cost',
+        'currency_code',
         'weight',
         'estimated_delivery_at',
         'actual_delivery_at',

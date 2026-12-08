@@ -17,6 +17,16 @@ use App\Helpers\AuditLogger;
 
 class ShipmentController extends Controller
 {
+    private const CURRENCIES = [
+        'IDR',
+        'USD',
+        'EUR',
+        'GBP',
+        'SGD',
+        'JPY',
+        'CNY',
+    ];
+
     public function index(Request $request)
     {
         $validated = $request->validate([
@@ -74,10 +84,13 @@ class ShipmentController extends Controller
             ->orderBy('name')
             ->get();
 
+        $currencies = self::CURRENCIES;
+
         return view('shipments.create', compact(
             'carriers',
             'locations',
-            'customers'
+            'customers',
+            'currencies'
         ));
     }
 
@@ -96,6 +109,10 @@ class ShipmentController extends Controller
             'recipient_address' => 'nullable|string',
             'weight' => 'required|numeric|min:0.01',
             'shipping_cost' => 'required|numeric|min:0',
+            'currency_code' => [
+                'required',
+                Rule::in(self::CURRENCIES),
+            ],
             'estimated_delivery_at' => 'nullable|date|after:now',
             'notes' => 'nullable|string',
         ]);
@@ -181,11 +198,14 @@ class ShipmentController extends Controller
             ->orderBy('name')
             ->get();
 
+        $currencies = self::CURRENCIES;
+
         return view('shipments.edit', compact(
             'shipment',
             'carriers',
             'locations',
-            'customers'
+            'customers',
+            'currencies'
         ));
     }
 
@@ -204,6 +224,10 @@ class ShipmentController extends Controller
             'recipient_address' => 'nullable|string',
             'weight' => 'required|numeric|min:0.01',
             'shipping_cost' => 'required|numeric|min:0',
+            'currency_code' => [
+                'required',
+                Rule::in(self::CURRENCIES),
+            ],
             'estimated_delivery_at' => 'nullable|date',
             'notes' => 'nullable|string',
         ]);
