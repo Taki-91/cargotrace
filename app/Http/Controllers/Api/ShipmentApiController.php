@@ -310,6 +310,7 @@ class ShipmentApiController extends Controller
             $shipment,
             $validated,
             $newStatus,
+            $allowedTransitions,
             $request,
             &$oldStatus
         ) {
