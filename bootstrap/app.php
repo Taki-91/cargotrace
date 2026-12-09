@@ -28,5 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
-    })->create();
+        $exceptions->shouldRenderJsonWhen(
+            function (Request $request, Throwable $exception) {
+                return $request->is('api/*') ||
+                    $request->expectsJson();
+            }
+        );
+    })
+    ->create();
