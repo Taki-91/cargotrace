@@ -14,15 +14,15 @@ The application helps administrators, operators, and customers manage shipment i
 
 Shipment management requires accurate information about shipment status, delivery progress, and potential delays. Without a centralized system, monitoring shipment activities and handling delivery problems can become difficult.
 
-CargoTrace was developed to provide a centralized platform for managing shipment records, monitoring delivery status, viewing tracking information, and managing operational activities.
+CargoTrace provides a centralized platform for managing shipment records, monitoring delivery status, viewing tracking information, and managing operational activities.
 
 The system uses role-based access control to separate administrative, operational, and customer activities.
 
 ## 2. Main Features
 
 ### Shipment Management
-- Create, view, update, and delete shipment records through the web application.
-- Store shipment information, including tracking number, carrier, origin, destination, recipient, shipment status, weight, shipping cost, and estimated delivery date.
+- Create, view, update, and delete shipment records.
+- Store tracking numbers, carriers, origin, destination, recipient, shipment status, weight, shipping cost, and estimated delivery dates.
 - Restrict customer access to their own shipment records.
 
 ### Shipment Tracking
@@ -53,13 +53,15 @@ The system uses role-based access control to separate administrative, operationa
 - Location management.
 - User management.
 - In-app notifications.
-- Audit logs for recorded system activities.
+- Audit logs.
 - Global shipment map using Leaflet.
 
 ### REST API
-The application provides API endpoints for authentication, shipment data retrieval, and public shipment tracking.
-
-API authentication uses Laravel Sanctum.
+- API authentication using Laravel Sanctum.
+- Shipment data retrieval.
+- Public shipment tracking.
+- Shipment status and operational API functionality.
+- Additional API endpoints documented in `docs/API.md`.
 
 ## 3. User Roles
 
@@ -69,7 +71,7 @@ API authentication uses Laravel Sanctum.
 | Operator | Manage operational shipment activities, tracking information, and shipment exceptions. |
 | Customer | View and track their own shipments and related information. |
 
-Access restrictions are handled on the server side.
+Access restrictions are enforced on the server side.
 
 ## 4. Technology Stack
 
@@ -78,6 +80,7 @@ Access restrictions are handled on the server side.
 | PHP 8.3 | Backend programming language |
 | Laravel 12 | Web application framework |
 | MySQL / MariaDB | Relational database |
+| SQLite | Automated testing database |
 | Laravel Sanctum | API authentication |
 | Blade | Server-side templating |
 | Tailwind CSS | User interface styling |
@@ -85,11 +88,13 @@ Access restrictions are handled on the server side.
 | Chart.js | Dashboard charts |
 | Leaflet | Interactive shipment map |
 | OpenStreetMap | Map tile provider |
-| Git and GitHub | Version control and source code hosting |
-| Railway | Application and database deployment |
+| Composer | PHP dependency management |
+| Node.js and npm | Frontend dependency management |
+| Git and GitHub | Version control |
+| Railway | Application deployment |
 | Postman | API testing |
 
-## 5. Application Screens and Modules
+## 5. Application Modules
 
 The application includes the following modules:
 
@@ -114,7 +119,7 @@ The application includes the following modules:
 https://cargotrace-production-96aba029.up.railway.app/api
 ```
 
-### Available Endpoints
+### Main Endpoints
 
 | Method | Endpoint | Description | Authentication |
 |---|---|---|---|
@@ -125,23 +130,30 @@ https://cargotrace-production-96aba029.up.railway.app/api
 | GET | `/shipments/{id}` | Retrieve shipment details | Yes |
 | GET | `/track/{trackingNumber}` | Track a shipment publicly | No |
 
-Protected endpoints require a valid Laravel Sanctum authentication token.
+Additional API endpoints are documented in `docs/API.md`.
+
+Protected endpoints require valid Laravel Sanctum authentication.
 
 ### API Testing
 
-API endpoints can be tested using Postman.
+API endpoints can be tested using the Postman collection located in:
 
-The following scenarios have been tested during development:
+```text
+postman/
+```
 
-- Successful login.
+Testing scenarios include:
+
+- Successful login and logout.
 - Retrieve authenticated user information.
-- Successful logout.
-- Retrieve shipment records.
-- Retrieve shipment details.
+- Retrieve shipment records and details.
 - Public shipment tracking.
 - Public tracking with an invalid tracking number.
+- Carrier and location creation.
+- Shipment status updates.
+- Shipment exception operations.
 
-Additional API endpoints and automated test documentation can be added as development progresses.
+Refer to `docs/TEST-EVIDENCE.md` for recorded testing results.
 
 ## 7. Installation and Local Setup
 
@@ -175,7 +187,7 @@ Copy the example environment file:
 cp .env.example .env
 ```
 
-On Windows PowerShell, use:
+On Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
@@ -189,7 +201,7 @@ php artisan key:generate
 
 ### Step 4. Configure the Database
 
-Create a MySQL database, then configure the following values in the `.env` file:
+Create a MySQL database and configure the following values in `.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -208,7 +220,7 @@ Adjust the database username and password according to your local environment.
 php artisan migrate
 ```
 
-To create the administrator account using the project seeder:
+Create the administrator account using the project seeder:
 
 ```bash
 php artisan db:seed --class=AdminSeeder
@@ -226,7 +238,7 @@ npm run build
 php artisan serve
 ```
 
-Open the application in your browser:
+Open the application:
 
 ```text
 http://127.0.0.1:8000
@@ -240,11 +252,11 @@ Deployment configuration:
 
 - Source code: GitHub repository.
 - Application hosting: Railway.
-- Database hosting: Railway MySQL.
+- Database hosting: Railway database service.
 - Application framework: Laravel 12.
 - Runtime: PHP 8.3.
 
-The application is connected to the GitHub repository for deployment updates.
+The application is connected to GitHub for deployment updates.
 
 **Live URL:**  
 https://cargotrace-production-96aba029.up.railway.app
@@ -265,6 +277,17 @@ cargotrace/
 │   ├── migrations/
 │   ├── seeders/
 │   └── factories/
+├── docs/
+│   ├── evidence/
+│   │   └── automated-tests.png
+│   ├── screenshots/
+│   ├── API.md
+│   ├── ATTRIBUTION.md
+│   ├── DATA-DICTIONARY.md
+│   ├── KNOWN-LIMITATIONS.md
+│   ├── TEST-EVIDENCE.md
+│   └── TEST-PLAN.md
+├── postman/
 ├── public/
 ├── resources/
 │   └── views/
@@ -278,7 +301,37 @@ cargotrace/
 └── README.md
 ```
 
-## 10. Security
+## 10. Screenshots
+
+Application screenshots are organized in:
+
+```text
+docs/screenshots/
+```
+
+This directory is intended to contain visual documentation of the application, including:
+
+- Login Page
+- Admin Dashboard
+- Shipment Management
+- Shipment Details
+- Public Tracking
+- Global Map
+- Shipment Exceptions
+- Carrier Management
+- Location Management
+- User Management
+- Audit Logs
+- Notifications
+- Postman API Testing
+
+Automated test evidence is stored separately in:
+
+```text
+docs/evidence/automated-tests.png
+```
+
+## 11. Security
 
 The application implements several security mechanisms:
 
@@ -292,32 +345,71 @@ The application implements several security mechanisms:
 
 Sensitive environment variables and database credentials must not be committed to the public repository.
 
-## 11. Testing
+## 12. Testing
 
-The application can be tested locally using Laravel's testing command:
+CargoTrace uses Laravel automated testing and Postman API testing.
+
+### Automated Testing
+
+Run the automated test suite:
 
 ```bash
 php artisan test
 ```
 
-API endpoints can also be tested using Postman.
+Latest recorded test results:
 
-Testing documentation and additional test evidence will be maintained as part of the final project documentation.
+| Metric | Result |
+|---|---:|
+| Tests Passed | 17 |
+| Assertions | 28 |
+| Tests Failed | 0 |
+| Execution Time | 2.55 seconds |
 
-## 12. Project Status and Future Improvements
+Automated tests use an in-memory SQLite database.
 
-CargoTrace is an academic project developed iteratively.
+Test evidence:
 
-Further development and final verification may include:
+```text
+docs/evidence/automated-tests.png
+```
 
-- Completing and documenting additional REST API endpoints.
-- Expanding automated feature and authorization tests.
-- Integrating an external geocoding or weather API.
-- Completing database documentation and the Entity Relationship Diagram (ERD).
-- Improving API documentation and Postman collection.
-- Conducting final deployment and security verification.
+### Testing Documentation
 
-## 13. Academic Information
+Additional testing documentation is available in:
+
+- `docs/TEST-PLAN.md`
+- `docs/TEST-EVIDENCE.md`
+- `postman/`
+
+## 13. Project Documentation
+
+Additional project documentation is available in the `docs/` directory.
+
+| File | Description |
+|---|---|
+| `API.md` | REST API documentation |
+| `ATTRIBUTION.md` | Technology and resource attribution |
+| `DATA-DICTIONARY.md` | Database field documentation |
+| `KNOWN-LIMITATIONS.md` | Current limitations and future improvements |
+| `TEST-PLAN.md` | Application testing plan |
+| `TEST-EVIDENCE.md` | Recorded testing results |
+
+## 14. Known Limitations and Future Improvements
+
+Some areas remain available for future development:
+
+- External carrier API integration.
+- GPS-based real-time shipment tracking.
+- Email and SMS notification integration.
+- Automatic shipping cost calculation.
+- Expanded automated and end-to-end testing.
+- Improved application monitoring and deployment reliability.
+- Advanced reporting and analytics.
+
+See `docs/KNOWN-LIMITATIONS.md` for further details.
+
+## 15. Academic Information
 
 **Project Name:** CargoTrace  
 **Course:** Web Programming 2  
