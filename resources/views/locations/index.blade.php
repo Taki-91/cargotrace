@@ -103,6 +103,9 @@
 @php
     $user = auth()->user();
     $role = $user->role;
+
+    $isAdmin = $role === 'administrator';
+    $canViewLogistics = in_array($role, ['administrator', 'operator']);
 @endphp
 
 <div class="min-h-screen flex">
@@ -161,10 +164,10 @@
 
             </nav>
 
-            @if($role === 'administrator')
+            @if($canViewLogistics)
 
                 <p class="text-[10px] uppercase tracking-widest text-gray-500 font-semibold px-3 mt-8 mb-3">
-                    Administration
+                    Logistics Management
                 </p>
 
                 <nav class="space-y-1">
@@ -178,6 +181,18 @@
                         <span>⌖</span>
                         Locations
                     </a>
+
+                </nav>
+
+            @endif
+
+            @if($isAdmin)
+
+                <p class="text-[10px] uppercase tracking-widest text-gray-500 font-semibold px-3 mt-8 mb-3">
+                    Administration
+                </p>
+
+                <nav class="space-y-1">
 
                     <a href="{{ route('users.index') }}" class="nav-link">
                         <span>♙</span>
@@ -237,7 +252,7 @@
 
             <div>
                 <p class="text-xs text-gray-500">
-                    CargoTrace / Administration / Locations
+                    CargoTrace / Logistics Management / Locations
                 </p>
 
                 <h2 class="text-sm font-semibold mt-1">
@@ -290,10 +305,17 @@
 
                 </div>
 
-                <a href="{{ route('locations.create') }}"
-                   class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-burgundy-600 to-burgundy-500 hover:from-burgundy-500 hover:to-burgundy-400 px-5 py-3 rounded-lg text-xs font-semibold shadow-lg shadow-burgundy-950/40 transition">
-                    + Add Location
-                </a>
+                @if($isAdmin)
+                    <a href="{{ route('locations.create') }}"
+                       class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-burgundy-600 to-burgundy-500 hover:from-burgundy-500 hover:to-burgundy-400 px-5 py-3 rounded-lg text-xs font-semibold shadow-lg shadow-burgundy-950/40 transition">
+                        + Add Location
+                    </a>
+                @else
+                    <span class="inline-flex items-center gap-2 border border-burgundy-700/50 bg-burgundy-900/50 px-4 py-3 rounded-lg text-xs text-gray-400">
+                        <span>◉</span>
+                        Read Only Access
+                    </span>
+                @endif
 
             </div>
 
@@ -323,7 +345,6 @@
 
                     <div class="flex items-center justify-between">
                         <p class="text-xs text-gray-400">Total Locations</p>
-
                         <span class="text-burgundy-300 text-lg">⌖</span>
                     </div>
 
@@ -341,7 +362,6 @@
 
                     <div class="flex items-center justify-between">
                         <p class="text-xs text-gray-400">Current Page</p>
-
                         <span class="text-burgundy-300 text-lg">▤</span>
                     </div>
 
@@ -359,7 +379,6 @@
 
                     <div class="flex items-center justify-between">
                         <p class="text-xs text-gray-400">Page Information</p>
-
                         <span class="text-burgundy-300 text-lg">◷</span>
                     </div>
 
@@ -471,28 +490,38 @@
 
                                     <td class="px-6 py-4">
 
-                                        <div class="flex items-center gap-3">
+                                        @if($isAdmin)
 
-                                            <a href="{{ route('locations.edit', $location) }}"
-                                               class="text-burgundy-300 hover:text-white text-xs font-medium transition">
-                                                Edit
-                                            </a>
+                                            <div class="flex items-center gap-3">
 
-                                            <form action="{{ route('locations.destroy', $location) }}"
-                                                  method="POST"
-                                                  onsubmit="return confirm('Delete this location?')">
+                                                <a href="{{ route('locations.edit', $location) }}"
+                                                   class="text-burgundy-300 hover:text-white text-xs font-medium transition">
+                                                    Edit
+                                                </a>
 
-                                                @csrf
-                                                @method('DELETE')
+                                                <form action="{{ route('locations.destroy', $location) }}"
+                                                      method="POST"
+                                                      onsubmit="return confirm('Delete this location?')">
 
-                                                <button type="submit"
-                                                        class="text-red-400 hover:text-red-300 text-xs font-medium transition">
-                                                    Delete
-                                                </button>
+                                                    @csrf
+                                                    @method('DELETE')
 
-                                            </form>
+                                                    <button type="submit"
+                                                            class="text-red-400 hover:text-red-300 text-xs font-medium transition">
+                                                        Delete
+                                                    </button>
 
-                                        </div>
+                                                </form>
+
+                                            </div>
+
+                                        @else
+
+                                            <span class="text-gray-500 text-xs">
+                                                View Only
+                                            </span>
+
+                                        @endif
 
                                     </td>
 

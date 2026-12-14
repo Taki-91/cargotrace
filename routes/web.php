@@ -64,6 +64,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/exceptions', [ShipmentExceptionController::class, 'index'])
         ->name('exceptions.index');
 
+    // CARRIER AND LOCATION LIST
+    // ADMINISTRATOR AND OPERATOR CAN VIEW
+    Route::middleware('role:administrator,operator')->group(function () {
+
+        Route::get('/carriers', [CarrierController::class, 'index'])
+            ->name('carriers.index');
+
+        Route::get('/locations', [LocationController::class, 'index'])
+            ->name('locations.index');
+    });
+
     // ADMINISTRATOR AND LOGISTICS OPERATOR
     Route::middleware('role:administrator,operator')->group(function () {
 
@@ -102,16 +113,19 @@ Route::middleware('auth')->group(function () {
     });
 
     // SHIPMENT DETAIL
-    // Diletakkan setelah route create agar kata "create" tidak dianggap ID.
     Route::get('/shipments/{shipment}', [ShipmentController::class, 'show'])
         ->name('shipments.show');
 
     // ADMINISTRATOR ONLY
     Route::middleware('role:administrator')->group(function () {
 
-        Route::resource('carriers', CarrierController::class);
+        // CARRIER MANAGEMENT
+        Route::resource('carriers', CarrierController::class)
+            ->except(['index']);
 
-        Route::resource('locations', LocationController::class);
+        // LOCATION MANAGEMENT
+        Route::resource('locations', LocationController::class)
+            ->except(['index']);
 
         // USER MANAGEMENT
         Route::resource('users', UserManagementController::class)

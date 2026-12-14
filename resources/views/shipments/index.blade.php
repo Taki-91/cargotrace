@@ -135,8 +135,12 @@
 <body class="min-h-screen text-white">
 
 @php
-    $role = auth()->user()->role;
     $user = auth()->user();
+    $role = $user->role;
+
+    $isAdmin = $role === 'administrator';
+    $canViewLogistics = in_array($role, ['administrator', 'operator']);
+
     $unreadCount = $unreadNotifications ?? $user->unreadNotifications()->count();
 
     $statusStyles = [
@@ -211,10 +215,10 @@
 
             </nav>
 
-            @if($role === 'administrator')
+            @if($canViewLogistics)
 
                 <p class="text-[10px] font-semibold text-gray-500 tracking-[2px] uppercase px-3 mt-9 mb-3">
-                    Administration
+                    Logistics Management
                 </p>
 
                 <nav class="space-y-1">
@@ -228,6 +232,18 @@
                         <span>⌖</span>
                         Locations
                     </a>
+
+                </nav>
+
+            @endif
+
+            @if($isAdmin)
+
+                <p class="text-[10px] font-semibold text-gray-500 tracking-[2px] uppercase px-3 mt-9 mb-3">
+                    Administration
+                </p>
+
+                <nav class="space-y-1">
 
                     <a href="{{ route('users.index') }}" class="nav-link">
                         <span>♙</span>
@@ -338,7 +354,7 @@
                         </p>
                     </div>
 
-                    @if(in_array($role, ['administrator', 'operator']))
+                    @if($canViewLogistics)
                         <a href="{{ route('shipments.create') }}"
                             class="inline-flex items-center justify-center gap-2 bg-burgundy-600 hover:bg-burgundy-500 px-5 py-3 rounded-xl text-sm font-semibold transition shadow-lg shadow-burgundy-950/40">
                             <span class="text-lg">+</span>

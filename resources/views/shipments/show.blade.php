@@ -61,12 +61,26 @@
             box-shadow: 0 5px 20px rgba(100, 28, 53, .25);
         }
 
-        .custom-scroll::-webkit-scrollbar {
-            height: 6px;
-            width: 6px;
+        .sidebar {
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
         }
 
-        .custom-scroll::-webkit-scrollbar-thumb {
+        .sidebar-menu {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #641C35 #1E0D15;
+        }
+
+        .sidebar-menu::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar-menu::-webkit-scrollbar-thumb {
             background: #641C35;
             border-radius: 10px;
         }
@@ -103,28 +117,12 @@
             border-left: 2px solid rgba(168, 50, 85, .35);
         }
 
-        .sidebar {
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
+        #sidebarOverlay {
+            display: none;
         }
 
-        .sidebar-menu {
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            scrollbar-width: thin;
-            scrollbar-color: #641C35 #1E0D15;
-        }
-
-        .sidebar-menu::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .sidebar-menu::-webkit-scrollbar-thumb {
-            background: #641C35;
-            border-radius: 10px;
+        #sidebarOverlay.active {
+            display: block;
         }
     </style>
 </head>
@@ -132,9 +130,14 @@
 <body class="min-h-screen text-white">
 
 @php
-    $role = auth()->user()->role;
     $user = auth()->user();
-    $unreadCount = $unreadNotifications ?? $user->unreadNotifications()->count();
+    $role = $user->role;
+
+    $unreadCount = $unreadNotifications
+        ?? $user->unreadNotifications()->count();
+
+    $isAdmin = $role === 'administrator';
+    $canManageLogistics = in_array($role, ['administrator', 'operator']);
 
     $statusStyles = [
         'CREATED' => 'bg-burgundy-500/10 text-burgundy-300 border-burgundy-500/20',
@@ -146,17 +149,41 @@
 
     $currentStatusStyle = $statusStyles[$shipment->status]
         ?? 'bg-gray-500/10 text-gray-400 border-gray-500/20';
+
+    $nextStatuses = [
+        'CREATED' => 'BOOKED',
+        'BOOKED' => 'PICKED_UP',
+        'PICKED_UP' => 'IN_TRANSIT',
+        'IN_TRANSIT' => 'DELIVERED',
+    ];
 @endphp
+
+<div id="sidebarOverlay"
+     onclick="closeSidebar()"
+     class="fixed inset-0 bg-black/70 z-40 lg:hidden">
+</div>
 
 <div class="min-h-screen flex">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar hidden lg:flex w-64 flex-col fixed top-0 bottom-0 left-0 bg-burgundy-900 border-r border-burgundy-700/40 z-40">
+    <aside id="sidebar"
+           class="sidebar fixed top-0 bottom-0 left-0 z-50 w-72 lg:w-64
+                  flex flex-col bg-burgundy-900 border-r border-burgundy-700/40
+                  transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
 
         <div class="px-7 py-7 border-b border-burgundy-700/30 shrink-0">
-            <a href="{{ route('dashboard') }}" class="text-2xl font-bold tracking-tight">
-                Cargo<span class="text-burgundy-400">Trace</span>
-            </a>
+
+            <div class="flex items-center justify-between">
+                <a href="{{ route('dashboard') }}"
+                   class="text-2xl font-bold tracking-tight">
+                    Cargo<span class="text-burgundy-400">Trace</span>
+                </a>
+
+                <button onclick="closeSidebar()"
+                        class="lg:hidden text-gray-400 hover:text-white text-2xl">
+                    &times;
+                </button>
+            </div>
 
             <p class="text-xs text-gray-500 mt-2 tracking-widest uppercase">
                 Logistics Platform
@@ -196,7 +223,9 @@
                     Exceptions
                 </a>
 
-                <a href="{{ route('notifications.index') }}" class="nav-link justify-between">
+                <a href="{{ route('notifications.index') }}"
+                   class="nav-link justify-between">
+
                     <span class="flex items-center gap-3">
                         <span>♧</span>
                         Notifications
@@ -211,10 +240,10 @@
 
             </nav>
 
-            @if($role === 'administrator')
+            @if($canManageLogistics)
 
                 <p class="text-[10px] font-semibold text-gray-500 tracking-[2px] uppercase px-3 mt-9 mb-3">
-                    Administration
+                    Logistics Management
                 </p>
 
                 <nav class="space-y-1">
@@ -228,6 +257,18 @@
                         <span>⌖</span>
                         Locations
                     </a>
+
+                </nav>
+
+            @endif
+
+            @if($isAdmin)
+
+                <p class="text-[10px] font-semibold text-gray-500 tracking-[2px] uppercase px-3 mt-9 mb-3">
+                    Administration
+                </p>
+
+                <nav class="space-y-1">
 
                     <a href="{{ route('users.index') }}" class="nav-link">
                         <span>♙</span>
@@ -270,7 +311,7 @@
                 @csrf
 
                 <button type="submit"
-                    class="w-full text-left px-4 py-2.5 rounded-lg text-sm text-gray-400 hover:bg-red-500/10 hover:text-red-400 transition">
+                        class="w-full text-left px-4 py-2.5 rounded-lg text-sm text-gray-400 hover:bg-red-500/10 hover:text-red-400 transition">
                     ↪ Sign Out
                 </button>
             </form>
@@ -283,19 +324,28 @@
     <main class="flex-1 lg:ml-64 min-w-0">
 
         <!-- HEADER -->
-        <header class="h-20 px-5 md:px-9 flex items-center justify-between border-b border-burgundy-700/30 bg-burgundy-900/70">
+        <header class="min-h-20 px-5 md:px-9 py-4 flex items-center justify-between gap-4 border-b border-burgundy-700/30 bg-burgundy-900/70">
 
-            <div>
-                <p class="text-xs text-gray-500">
-                    Workspace / Shipments / Details
-                </p>
+            <div class="flex items-center gap-3 min-w-0">
 
-                <h2 class="font-semibold text-lg mt-1">
-                    Shipment Details
-                </h2>
+                <button onclick="openSidebar()"
+                        class="lg:hidden w-10 h-10 rounded-xl bg-burgundy-800 border border-burgundy-700/40 flex items-center justify-center text-xl shrink-0">
+                    ☰
+                </button>
+
+                <div class="min-w-0">
+                    <p class="text-xs text-gray-500">
+                        Workspace / Shipments / Details
+                    </p>
+
+                    <h2 class="font-semibold text-lg mt-1">
+                        Shipment Details
+                    </h2>
+                </div>
+
             </div>
 
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3">
 
                 <x-notification-bell />
 
@@ -307,17 +357,9 @@
                     </p>
                 </div>
 
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-burgundy-500 to-burgundy-700 flex items-center justify-center font-bold">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-burgundy-500 to-burgundy-700 flex items-center justify-center font-bold shrink-0">
                     {{ strtoupper(substr($user->name, 0, 1)) }}
                 </div>
-
-                <form action="{{ route('logout') }}" method="POST" class="lg:hidden">
-                    @csrf
-
-                    <button type="submit" class="text-xs text-red-400">
-                        Logout
-                    </button>
-                </form>
 
             </div>
 
@@ -532,7 +574,8 @@
                                 <p class="text-gray-500 text-xs">Shipping Cost</p>
 
                                 <p class="text-burgundy-300 mt-1 font-semibold">
-                                    Rp {{ number_format($shipment->shipping_cost, 0, ',', '.') }}
+                                    {{ $shipment->currency_code ?? 'IDR' }}
+                                    {{ number_format($shipment->shipping_cost, 0, ',', '.') }}
                                 </p>
                             </div>
 
@@ -541,6 +584,14 @@
 
                                 <p class="text-white mt-1">
                                     {{ $shipment->estimated_delivery_at?->format('d M Y, H:i') ?? 'Not specified' }}
+                                </p>
+                            </div>
+
+                            <div class="border-t border-burgundy-700/30 pt-4">
+                                <p class="text-gray-500 text-xs">Actual Delivery</p>
+
+                                <p class="text-white mt-1">
+                                    {{ $shipment->actual_delivery_at?->format('d M Y, H:i') ?? 'Not delivered yet' }}
                                 </p>
                             </div>
 
@@ -642,28 +693,17 @@
 
                             @csrf
 
-                            @php
-                                $nextStatuses = [
-                                    'CREATED' => 'BOOKED',
-                                    'BOOKED' => 'PICKED_UP',
-                                    'PICKED_UP' => 'IN_TRANSIT',
-                                    'IN_TRANSIT' => 'DELIVERED',
-                                ];
-                            @endphp
-
                             <div>
                                 <label class="block text-gray-300 text-xs font-medium mb-2">
                                     New Status
                                 </label>
 
                                 <select name="status" required class="form-input">
-
                                     @if(isset($nextStatuses[$shipment->status]))
                                         <option value="{{ $nextStatuses[$shipment->status] }}">
                                             {{ str_replace('_', ' ', $nextStatuses[$shipment->status]) }}
                                         </option>
                                     @endif
-
                                 </select>
                             </div>
 
@@ -673,13 +713,11 @@
                                 </label>
 
                                 <select name="location_id" required class="form-input">
-
                                     @foreach($locations as $location)
                                         <option value="{{ $location->id }}">
                                             {{ $location->name }} - {{ $location->country }}
                                         </option>
                                     @endforeach
-
                                 </select>
                             </div>
 
@@ -833,7 +871,7 @@
 
                                 <p class="text-gray-500 text-xs mt-3">
                                     Reported:
-                                    {{ $exception->reported_at->format('d M Y, H:i') }}
+                                    {{ $exception->reported_at?->format('d M Y, H:i') ?? 'N/A' }}
                                 </p>
 
                             </div>
@@ -971,6 +1009,29 @@
     </main>
 
 </div>
+
+<script>
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    function openSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.add('active');
+        document.body.classList.add('overflow-hidden');
+    }
+
+    function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.remove('active');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeSidebar();
+        }
+    });
+</script>
 
 </body>
 </html>

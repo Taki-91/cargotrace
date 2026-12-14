@@ -103,6 +103,9 @@
     $user = auth()->user();
     $role = $user->role;
 
+    $isAdmin = $role === 'administrator';
+    $canViewLogistics = in_array($role, ['administrator', 'operator']);
+
     $unreadCount = $unreadNotifications
         ?? $user->unreadNotifications()->count();
 @endphp
@@ -122,54 +125,84 @@
             </p>
         </div>
 
-        <nav class="sidebar-menu px-4 py-6 space-y-2">
+        <nav class="sidebar-menu px-4 py-6">
 
             <p class="text-[10px] uppercase tracking-widest text-slate-500 px-3 mb-3">
                 Main Menu
             </p>
 
-            <a href="{{ route('dashboard') }}" class="nav-link">
-                <span>▦</span>
-                Dashboard
-            </a>
+            <div class="space-y-2">
 
-            <a href="{{ route('shipments.index') }}" class="nav-link">
-                <span>▤</span>
-                Shipments
-            </a>
+                <a href="{{ route('dashboard') }}" class="nav-link">
+                    <span>▦</span>
+                    Dashboard
+                </a>
 
-            <a href="{{ route('tracking.index') }}" class="nav-link">
-                <span>⌕</span>
-                Public Tracking
-            </a>
+                <a href="{{ route('shipments.index') }}" class="nav-link">
+                    <span>▤</span>
+                    Shipments
+                </a>
 
-            <a href="{{ route('map.index') }}" class="nav-link">
-                <span>◎</span>
-                Global Map
-            </a>
+                <a href="{{ route('tracking.index') }}" class="nav-link">
+                    <span>⌕</span>
+                    Public Tracking
+                </a>
 
-            <a href="{{ route('exceptions.index') }}" class="nav-link">
-                <span>⚑</span>
-                Exceptions
-            </a>
+                <a href="{{ route('map.index') }}" class="nav-link">
+                    <span>◎</span>
+                    Global Map
+                </a>
 
-            <a href="{{ route('notifications.index') }}"
-               class="nav-link nav-active justify-between">
+                <a href="{{ route('exceptions.index') }}" class="nav-link">
+                    <span>⚑</span>
+                    Exceptions
+                </a>
 
-                <span class="flex items-center gap-3">
-                    <span>♧</span>
-                    Notifications
-                </span>
+                <a href="{{ route('notifications.index') }}"
+                   class="nav-link nav-active justify-between">
 
-                @if($unreadCount > 0)
-                    <span class="min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
-                        {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                    <span class="flex items-center gap-3">
+                        <span>♧</span>
+                        Notifications
                     </span>
-                @endif
 
-            </a>
+                    @if($unreadCount > 0)
+                        <span class="min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                            {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+                        </span>
+                    @endif
 
-            @if($role === 'administrator')
+                </a>
+
+            </div>
+
+            @if($canViewLogistics)
+
+                <div class="pt-7">
+
+                    <p class="text-[10px] uppercase tracking-widest text-slate-500 px-3 mb-3">
+                        Logistics Management
+                    </p>
+
+                    <div class="space-y-2">
+
+                        <a href="{{ route('carriers.index') }}" class="nav-link">
+                            <span>◇</span>
+                            Carriers
+                        </a>
+
+                        <a href="{{ route('locations.index') }}" class="nav-link">
+                            <span>⌖</span>
+                            Locations
+                        </a>
+
+                    </div>
+
+                </div>
+
+            @endif
+
+            @if($isAdmin)
 
                 <div class="pt-7">
 
@@ -177,25 +210,19 @@
                         Administration
                     </p>
 
-                    <a href="{{ route('carriers.index') }}" class="nav-link">
-                        <span>◇</span>
-                        Carriers
-                    </a>
+                    <div class="space-y-2">
 
-                    <a href="{{ route('locations.index') }}" class="nav-link">
-                        <span>⌖</span>
-                        Locations
-                    </a>
+                        <a href="{{ route('users.index') }}" class="nav-link">
+                            <span>♙</span>
+                            User Management
+                        </a>
 
-                    <a href="{{ route('users.index') }}" class="nav-link">
-                        <span>♙</span>
-                        User Management
-                    </a>
+                        <a href="{{ route('audit-logs.index') }}" class="nav-link">
+                            <span>≡</span>
+                            Audit Logs
+                        </a>
 
-                    <a href="{{ route('audit-logs.index') }}" class="nav-link">
-                        <span>≡</span>
-                        Audit Logs
-                    </a>
+                    </div>
 
                 </div>
 
@@ -485,7 +512,6 @@
                         $cardBorder = $notification->read_at
                             ? 'border-l-burgundy-700'
                             : ($isException ? 'border-l-red-500' : 'border-l-burgundy-400');
-
                     @endphp
 
                     <div class="glass rounded-2xl p-5 md:p-6 border-l-4 {{ $cardBorder }}">
@@ -494,7 +520,6 @@
 
                             <div class="flex gap-4 min-w-0">
 
-                                <!-- NOTIFICATION ICON -->
                                 <div class="w-12 h-12 shrink-0 rounded-xl flex items-center justify-center text-xl
                                     {{ $isException
                                         ? 'bg-red-500/10 text-red-400'
@@ -506,7 +531,6 @@
 
                                 <div class="min-w-0 flex-1">
 
-                                    <!-- TITLE AND READ STATUS -->
                                     <div class="flex items-center gap-3 flex-wrap">
 
                                         <h4 class="font-semibold text-white">
@@ -525,12 +549,10 @@
 
                                     </div>
 
-                                    <!-- MESSAGE -->
                                     <p class="text-sm text-slate-400 mt-3 leading-relaxed">
                                         {{ $data['message'] ?? 'No message available.' }}
                                     </p>
 
-                                    <!-- TRACKING NUMBER -->
                                     @if(isset($data['tracking_number']))
 
                                         <div class="mt-3 inline-flex flex-wrap items-center gap-2 bg-burgundy-900/70 border border-burgundy-700/50 rounded-lg px-3 py-2">
@@ -547,7 +569,6 @@
 
                                     @endif
 
-                                    <!-- EXCEPTION DETAILS -->
                                     @if($isException)
 
                                         <div class="mt-4 p-4 rounded-xl bg-red-500/5 border border-red-500/20">
@@ -586,7 +607,6 @@
 
                                     @endif
 
-                                    <!-- SHIPMENT STATUS DETAILS -->
                                     @if($type === 'shipment_status_updated' || $type === 'shipment_delivered')
 
                                         <div class="mt-4 flex flex-wrap items-center gap-2">
@@ -611,12 +631,10 @@
 
                                     @endif
 
-                                    <!-- DATE -->
                                     <p class="text-xs text-slate-500 mt-4">
                                         {{ $notification->created_at->format('d M Y, H:i') }}
                                     </p>
 
-                                    <!-- VIEW SHIPMENT -->
                                     @if(isset($data['shipment_id']))
 
                                         <a href="{{ route('shipments.show', $data['shipment_id']) }}"
@@ -633,7 +651,6 @@
 
                             </div>
 
-                            <!-- MARK AS READ -->
                             @if(!$notification->read_at)
 
                                 <form action="{{ route('notifications.read', $notification->id) }}"
@@ -660,7 +677,6 @@
 
                 @empty
 
-                    <!-- EMPTY STATE -->
                     <div class="glass rounded-2xl p-12 text-center">
 
                         <div class="w-16 h-16 mx-auto rounded-2xl bg-burgundy-600/20 text-burgundy-300 flex items-center justify-center text-3xl mb-5">

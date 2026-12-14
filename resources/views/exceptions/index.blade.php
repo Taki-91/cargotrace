@@ -114,7 +114,13 @@
 @php
     $user = auth()->user();
     $role = $user->role;
-    $unreadCount = $unreadCount ?? $unreadNotifications ?? 0;
+
+    $isAdmin = $role === 'administrator';
+    $canViewLogistics = in_array($role, ['administrator', 'operator']);
+
+    $unreadCount = $unreadCount
+        ?? $unreadNotifications
+        ?? $user->unreadNotifications()->count();
 @endphp
 
 <div class="min-h-screen flex">
@@ -182,10 +188,10 @@
 
             </nav>
 
-            @if($role === 'administrator')
+            @if($canViewLogistics)
 
                 <p class="text-[10px] uppercase tracking-widest text-gray-500 font-semibold px-3 mt-8 mb-3">
-                    Administration
+                    Logistics Management
                 </p>
 
                 <nav class="space-y-1">
@@ -199,6 +205,18 @@
                         <span>⌖</span>
                         Locations
                     </a>
+
+                </nav>
+
+            @endif
+
+            @if($isAdmin)
+
+                <p class="text-[10px] uppercase tracking-widest text-gray-500 font-semibold px-3 mt-8 mb-3">
+                    Administration
+                </p>
+
+                <nav class="space-y-1">
 
                     <a href="{{ route('users.index') }}" class="nav-link">
                         <span>♙</span>
@@ -289,7 +307,6 @@
         <!-- PAGE -->
         <main class="p-5 md:p-8 max-w-7xl mx-auto">
 
-            <!-- PAGE HEADING -->
             <div class="mb-8">
 
                 <p class="text-red-400 text-[11px] font-semibold tracking-[2px] uppercase">
@@ -389,7 +406,6 @@
             <!-- EXCEPTIONS TABLE -->
             <section class="glass rounded-2xl overflow-hidden">
 
-                <!-- TABLE HEADER AND FILTERS -->
                 <div class="p-5 md:p-6 border-b border-burgundy-700/40">
 
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
@@ -436,7 +452,6 @@
 
                             <select name="severity" class="form-select">
                                 <option value="">All Severity</option>
-
                                 <option value="LOW" @selected(request('severity') === 'LOW')>Low</option>
                                 <option value="MEDIUM" @selected(request('severity') === 'MEDIUM')>Medium</option>
                                 <option value="HIGH" @selected(request('severity') === 'HIGH')>High</option>
@@ -450,7 +465,6 @@
 
                             <select name="status" class="form-select">
                                 <option value="">All Status</option>
-
                                 <option value="OPEN" @selected(request('status') === 'OPEN')>Open</option>
                                 <option value="INVESTIGATING" @selected(request('status') === 'INVESTIGATING')>Investigating</option>
                                 <option value="RESOLVED" @selected(request('status') === 'RESOLVED')>Resolved</option>
@@ -659,7 +673,6 @@
 
             </section>
 
-            <!-- FOOTER -->
             <footer class="text-center text-[10px] text-gray-600 py-8">
                 CargoTrace Logistics Platform · Shipment Monitoring
             </footer>
