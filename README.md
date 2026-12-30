@@ -155,6 +155,38 @@ Testing scenarios include:
 
 Refer to `docs/TEST-EVIDENCE.md` for recorded testing results.
 
+### External API Integration
+
+#### Open-Meteo Weather API
+
+CargoTrace uses the [Open-Meteo](https://open-meteo.com/) Forecast API to show the current weather at shipment locations on the dashboard. No API key is required.
+
+```text
+GET https://api.open-meteo.com/v1/forecast
+```
+
+| Parameter | Value |
+|---|---|
+| `latitude`, `longitude` | Coordinates of the location stored in the database |
+| `current` | `temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` |
+| `timezone` | `auto` |
+| `temperature_unit` | `celsius` |
+| `wind_speed_unit` | `kmh` |
+
+How it works:
+
+1. The dashboard reads all locations that have latitude and longitude. Customers only see locations linked to their own shipments.
+2. The server requests the current weather for each unique coordinate using the Laravel HTTP client.
+3. Responses are cached for 15 minutes to reduce repeated requests.
+4. Each request times out after 8 seconds. If it fails, the dashboard still loads without that weather data.
+5. The numeric `weather_code` is converted into a readable description such as "Clear sky" or "Heavy rain".
+
+The implementation is in `app/Http/Controllers/DashboardController.php` and `resources/views/dashboard.blade.php`.
+
+#### OpenStreetMap Tiles
+
+The Global Map page uses Leaflet to display map tiles from OpenStreetMap. The implementation is in `resources/views/map/index.blade.php`.
+
 ## 7. Installation and Local Setup
 
 ### Requirements
